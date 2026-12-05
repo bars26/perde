@@ -84,6 +84,14 @@ describe("fight", () => {
     expect(f.fighters[0].wins).toBe(1);
   });
 
+  it("a time-out with equal health goes to whoever dealt more damage", () => {
+    const f = new Fight({ roundSeconds: 1 });
+    ready(f);
+    f.fighters[0].damageDealt = 3;
+    for (let i = 0; i < 70; i++) f.step([NO_BUTTONS, NO_BUTTONS]);
+    expect(f.fighters[0].wins).toBe(1);
+  });
+
   it("easy mode softens hits on the player", () => {
     const normal = new Fight();
     close(normal);

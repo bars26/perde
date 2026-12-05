@@ -27,5 +27,10 @@ const saveCaptures: Plugin = {
 export default defineConfig({
   base: "./",
   plugins: [saveCaptures],
-  build: { outDir: "dist", target: "es2022", assetsInlineLimit: 0 },
+  build: {
+    outDir: "dist",
+    target: "es2022",
+    assetsInlineLimit: 0,
+    rollupOptions: { input: { main: "index.html", booth: "booth.html" } },
+  },
 });

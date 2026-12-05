@@ -64,7 +64,7 @@ export type FightEvent =
   | { type: "round"; winner: number | null }
   | { type: "match"; winner: number };
 
-export type Options = { easyFor?: number | null; damageScale?: number };
+export type Options = { easyFor?: number | null; damageScale?: number; roundSeconds?: number; roundsToWin?: number };
 
 /** Size of a puppet's shadow: 1 against the screen, about 1.8 by the lamp. */
 export const scaleOf = (f: Fighter) => 1 + 0.8 * f.depth;
@@ -95,7 +95,7 @@ export function hitbox(f: Fighter): { x0: number; x1: number; y0: number; y1: nu
 export class Fight {
   fighters: [Fighter, Fighter];
   round = 1;
-  timer = ROUND_SECONDS;
+  timer: number;
   frame = 0;
   hitstop = 0; // frames the whole fight freezes after a hit, for weight
   roundOver = 0; // frames left of the pause after a KO or time-out (0 while fighting)
@@ -106,6 +106,7 @@ export class Fight {
 
   constructor(opts: Options = {}) {
     this.opts = opts;
+    this.timer = opts.roundSeconds ?? ROUND_SECONDS;
     this.fighters = [newFighter(10, 1), newFighter(22, -1)];
   }
 
@@ -302,7 +303,11 @@ export class Fight {
     if (a.hp <= 0 && b.hp <= 0) winner = null;
     else if (b.hp <= 0) winner = 0;
     else if (a.hp <= 0) winner = 1;
-    else if (this.timer <= 0) winner = a.hp === b.hp ? null : a.hp > b.hp ? 0 : 1;
+    else if (this.timer <= 0) {
+      // On time, more health wins; on equal health, more damage dealt; a true tie is a draw.
+      if (a.hp !== b.hp) winner = a.hp > b.hp ? 0 : 1;
+      else winner = a.damageDealt === b.damageDealt ? null : a.damageDealt > b.damageDealt ? 0 : 1;
+    }
     if (winner === undefined) return;
     if (winner !== null) {
       this.fighters[winner].wins++;
@@ -310,7 +315,7 @@ export class Fight {
       this.fighters[winner].move = null;
     }
     this.events.push({ type: "round", winner });
-    const champ = this.fighters.findIndex((f) => f.wins >= ROUNDS_TO_WIN);
+    const champ = this.fighters.findIndex((f) => f.wins >= (this.opts.roundsToWin ?? ROUNDS_TO_WIN));
     if (champ >= 0) {
       this.winner = champ;
       this.events.push({ type: "match", winner: champ });
@@ -319,7 +324,7 @@ export class Fight {
 
   private nextRound() {
     this.round++;
-    this.timer = ROUND_SECONDS;
+    this.timer = this.opts.roundSeconds ?? ROUND_SECONDS;
     this.intro = 90;
     const wins = this.fighters.map((f) => f.wins);
     this.fighters = [newFighter(10, 1), newFighter(22, -1)];

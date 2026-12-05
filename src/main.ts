@@ -5,6 +5,7 @@ import { type Character, HERO, LADDER } from "./cast";
 import { type Buttons, DT, Fight, NO_BUTTONS, ROUNDS_TO_WIN, WORLD } from "./fight";
 import { Renderer } from "./render";
 import { Sound } from "./audio";
+import { merge, PadEdges, readPad } from "./pad";
 import { loadSave, recordArcadeWin, type Save, writeSave } from "./save";
 
 export const TITLE = "Perde";
@@ -293,7 +294,7 @@ function renderMenu() {
       <tr><td>Left puppet</td><td>A D</td><td>W</td><td>S</td><td>J</td><td>K</td><td>L (or Space)</td></tr>
       <tr><td>Right puppet</td><td>← →</td><td>↑</td><td>↓</td><td>,</td><td>.</td><td>/</td></tr>
     </table>
-    <p class="hint">Guard faces the way you are facing. A light attack in the air is a kick. Esc returns here; M turns the music off.</p>
+    <p class="hint">Gamepads work too: stick or d-pad, A light, X heavy, B guard, shoulder buttons lean to the lamp. Guard faces the way you are facing. A light attack in the air is a kick. Esc returns here; M turns the music off.</p>
     <ul class="achievements">${ACHIEVEMENTS.map((a) => `<li class="${done(a) ? "lit" : ""}"><b>${a.title}</b><span>${a.description}</span></li>`).join("")}</ul>
   `;
   menu.querySelector('[data-go="arcade"]')!.addEventListener("click", () => startArcade());
@@ -365,15 +366,27 @@ function lampAt(t: number) {
   return { x: WORLD.w / 2 + Math.sin(t * 0.55) * 3.2, y: 12.8 + Math.cos(t * 1.1) * 0.25, z: 13 };
 }
 
+// Gamepad start/A in the menu begins the arcade; on the result screen it continues.
+const padEdges = new PadEdges();
+function padNavigation() {
+  const down = padEdges.poll().flat();
+  if (!down.length) return;
+  sound.start();
+  if (mode === "menu" && (down.includes(9) || down.includes(0))) startArcade();
+  else if (mode === "result" && (down.includes(0) || down.includes(9))) afterResult();
+  else if (mode === "fight" && down.includes(8)) openMenu(); // back/select
+}
+
 function frame(now: number) {
+  padNavigation();
   const dt = hostPaused ? 0 : Math.min(0.1, (now - last) / 1000);
   last = now;
   const t = now / 1000;
   if (mode !== "menu") {
     acc += dt;
     while (acc >= DT) {
-      const p1 = kind === "arcade" ? read(SOLO) : read(P1);
-      const p2 = kind === "arcade" ? brain!.think(fight, 1) : read(P2);
+      const p1 = merge(kind === "arcade" ? read(SOLO) : read(P1), readPad(0));
+      const p2 = kind === "arcade" ? brain!.think(fight, 1) : merge(read(P2), readPad(1));
       fight.step(mode === "fight" ? [p1, p2] : [NO_BUTTONS, NO_BUTTONS]);
       if (fight.fighting) maxDepth = Math.max(maxDepth, fight.fighters[0].depth);
       onEvents();

@@ -18,6 +18,20 @@ Hold the lamp key and your puppet leans back toward the lamp, so its shadow grow
 
 A light attack in the air is a kick. Esc returns to the menu; M turns the music off.
 
+Gamepads (standard mapping): stick or d-pad to move, A light, X heavy, B guard, Y jump, shoulder buttons or triggers lean to the lamp. The first pad plays the left puppet, the second the right.
+
+## Booth mode
+
+`booth.html` turns the game into a self-running cabinet for a stand at an event:
+
+- **Attract loop**: while nobody plays, two computer puppets fight under the title, "press any button" and the day's board.
+- **Drop-in joining**: press any button on the left or right controls (keyboard half or gamepad 1/2) and pick a puppet. A side nobody takes is played by the computer.
+- **Winner stays**: the winner keeps the controls and builds a run; the next person in the queue takes the loser's place. Each win in a run brings a stronger computer challenger.
+- **Today's longest runs**: when a run ends, its owner enters three initials; the board resets at the start of each day.
+- **Short matches**: two 40-second rounds by default, so the queue keeps moving. If everyone seated walks away mid-match, the cabinet returns to the demo after 20 seconds.
+
+Settings go in the address: `booth.html?seconds=40&rounds=2&cpu=1` (`cpu=0` makes a champion wait for a person instead of a computer challenger). Shift+Esc clears today's board.
+
 ## Running it
 
 ```bash
