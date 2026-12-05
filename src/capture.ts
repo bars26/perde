@@ -9,6 +9,7 @@ import { Sound } from "./audio";
 import { type Character, HERO, LADDER } from "./cast";
 import { type Buttons, DT, Fight, type FightEvent, NO_BUTTONS, ROUNDS_TO_WIN, scaleOf, WORLD } from "./fight";
 import { Renderer } from "./render";
+import { wav } from "./wav";
 
 const W = 1920, H = 1080, FPS = 30, STEPS = 2; // 60 Hz fight, 30 fps video
 const CREAM = "#f3e2c2", GOLD = "#ffcf8a";
@@ -227,22 +228,6 @@ function react(events: FightEvent[], c: Clip, f: Fight, t: number, audible: bool
 
 const post = (name: string, body: Blob) => fetch(`/__capture?name=${name}`, { method: "POST", body });
 const jpeg = () => new Promise<Blob>((r) => out.toBlob((b) => r(b!), "image/jpeg", 0.93));
-
-function wav(buf: AudioBuffer): Blob {
-  const ch = buf.numberOfChannels, n = buf.length, bytes = 44 + n * ch * 2;
-  const v = new DataView(new ArrayBuffer(bytes));
-  const str = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-  str(0, "RIFF"); v.setUint32(4, bytes - 8, true); str(8, "WAVE"); str(12, "fmt ");
-  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
-  v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * ch * 2, true);
-  v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, n * ch * 2, true);
-  const data = [...Array(ch)].map((_, c) => buf.getChannelData(c));
-  for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < ch; c++, o += 2) {
-    const x = Math.max(-1, Math.min(1, data[c][i]));
-    v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true);
-  }
-  return new Blob([v.buffer], { type: "audio/wav" });
-}
 
 const lampAt = (t: number) => ({ x: WORLD.w / 2 + Math.sin(t * 0.55) * 3.2, y: 12.8 + Math.cos(t * 1.1) * 0.25, z: 13 });
 

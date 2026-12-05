@@ -36,3 +36,15 @@ body.booth #hud .clock { font-size: 44px; }
 #panel .letters { display: flex; gap: 18px; justify-content: center; margin: 18px 0; }
 #panel .letters b { width: 80px; padding: 8px 0; font-size: 64px; font-weight: normal; border-bottom: 4px solid rgba(243,226,194,0.3); }
 #panel .letters b.on { border-color: #ffcf8a; color: #ffcf8a; }
+
+/* Demo-video recorder only (?capture): captions, title cards, cuts. */
+body.capture *, body.capture *::before, body.capture *::after { transition: none !important; animation: none !important; }
+#cap { position: fixed; left: 50%; bottom: 5vh; transform: translateX(-50%); max-width: 1180px; z-index: 8; display: none; text-align: center; color: #fff4dc; font: 38px/1.3 Georgia, "Times New Roman", serif; text-shadow: 0 2px 6px #000; padding: 12px 34px; background: rgba(12,10,18,0.78); border-radius: 12px; }
+#cap.show { display: block; }
+body.capture #panel .join + .board { left: auto; right: 4vw; bottom: 20vh; transform: none; }
+#card { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(12,10,18,0.93); color: #f3e2c2; font: 34px/1.35 Georgia, "Times New Roman", serif; text-align: center; }
+#card.show { display: flex; }
+#card h1 { margin: 0; font-size: 150px; font-weight: normal; letter-spacing: 0.08em; text-shadow: 0 0 36px rgba(255,180,90,0.7); }
+#card .gold { color: #ffcf8a; }
+#card .small { font-size: 26px; opacity: 0.85; }
+#dip { position: fixed; inset: 0; z-index: 10; background: #000; opacity: 0; pointer-events: none; }

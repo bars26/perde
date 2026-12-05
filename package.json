@@ -12,6 +12,7 @@
   "devDependencies": {
     "@opengamehq/cli": "0.13.14",
     "@types/three": "^0.187.0",
+    "playwright-core": "^1.65.2",
     "typescript": "^7.0.2",
     "vite": "^6.4.6",
     "vitest": "^3.2.7"

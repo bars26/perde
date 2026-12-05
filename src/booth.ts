@@ -12,18 +12,21 @@
 //
 // Settings in the address: ?seconds=40&rounds=2&cpu=1 (cpu=0: no computer
 // challengers, the champion waits for a person).
-import { Brain, rng } from "./ai";
+import { Brain, type Profile, rng } from "./ai";
 import { Sound } from "./audio";
 import { addRun, afterMatch, type Board, cpuLevel, cycle, freshBoard, qualifies, type Seat, today } from "./booth-rules";
 import { type Character, HERO, LADDER } from "./cast";
 import { type Buttons, DT, Fight, NO_BUTTONS, WORLD } from "./fight";
 import { merge, PadEdges, readPad } from "./pad";
 import { Renderer } from "./render";
+import { wav } from "./wav";
 
 const params = new URLSearchParams(location.search);
 const ROUND_S = Math.max(15, Math.min(99, Number(params.get("seconds")) || 40));
 const ROUNDS = Math.max(1, Math.min(3, Number(params.get("rounds")) || 2));
 const CPU_CHALLENGERS = params.get("cpu") !== "0";
+/** Development only: the demo-video recorder drives the booth frame by frame (scripts/booth-video.mjs). */
+const CAPTURE = import.meta.env.DEV && params.has("capture");
 const JOIN_S = 7; // seconds to join before a match starts
 const IDLE_S = 12; // seconds with nobody seated before attract mode returns
 const INITIALS_S = 20;
@@ -36,6 +39,8 @@ const bannerEl = document.getElementById("banner") as HTMLDivElement;
 const panel = document.getElementById("panel") as HTMLDivElement;
 const renderer = new Renderer(canvas);
 const sound = new Sound();
+let quiet = false; // the recorder is skipping ahead: no sound
+const sfx = () => (quiet ? null : sound);
 
 // ---------------------------------------------------------------- board
 
@@ -118,6 +123,9 @@ let initials = ["A", "A", "A"];
 let initialsAt = 0;
 let idleFor: [number, number] = [0, 0]; // seconds each seated person has pressed nothing
 let demoOver = 0; // seconds since the attract-mode match ended
+let clock = 0; // seconds of game time since the page opened
+let pilotSkill: [Profile, Profile] = [HERO.ai, HERO.ai];
+let pilots: [Brain | null, Brain | null] = [null, null]; // recorder only: bots standing in for the people seated
 
 function setMode(m: Mode) {
   mode = m;
@@ -158,6 +166,7 @@ function startMatch() {
     if (!seats[i].human) seats[i] = { human: false, streak: 0, character: 1 + cpuLevel(other.streak, LADDER.length) };
   }
   newFight();
+  if (CAPTURE) pilots = [0, 1].map((i) => (seats[i].human ? new Brain(pilotSkill[i], rng(seed * 131 + i)) : null)) as [Brain | null, Brain | null];
   idleFor = [0, 0];
   setMode("fight");
   banner(`${cast[0].name} <small>vs</small> ${cast[1].name}`, 1400);
@@ -172,6 +181,7 @@ function resetBoard() {
 // ---------------------------------------------------------------- per-mode logic
 
 function update(dt: number) {
+  clock += dt;
   modeT += dt;
   pollPads();
   const ps = presses.splice(0);
@@ -193,7 +203,7 @@ function update(dt: number) {
         if (!s.human) {
           s.human = true;
           s.streak = 0;
-          sound.round();
+          sfx()?.round();
           modeT = Math.min(modeT, JOIN_S - 3); // someone new: give them a moment
         } else if (p.dir && s.streak === 0) {
           // A champion keeps their puppet; newcomers choose.
@@ -217,7 +227,7 @@ function update(dt: number) {
       break;
     }
     case "fight": {
-      const input = [0, 1].map((i) => (seats[i].human ? held(i) : brains[i]!.think(fight, i))) as [Buttons, Buttons];
+      const input = [0, 1].map((i) => (seats[i].human ? (pilots[i]?.think(fight, i) ?? held(i)) : brains[i]!.think(fight, i))) as [Buttons, Buttons];
       for (const i of [0, 1]) idleFor[i] = Object.values(input[i]).some(Boolean) ? 0 : idleFor[i] + dt;
       // Everyone seated has walked away: back to the demo.
       if (seats.every((s, i) => !s.human || idleFor[i] > ABANDON_S)) return startAttract();
@@ -258,15 +268,15 @@ function stepFight(input: [Buttons, Buttons]) {
   fight.step(input);
   for (const e of fight.events) {
     if (e.type === "hit") {
-      sound.hit(e.power);
+      sfx()?.hit(e.power);
       renderer.burst(e.x, e.y, e.power, false);
       renderer.hurt(1 - e.by);
-      if (e.ko) sound.ko();
+      if (e.ko) sfx()?.ko();
     } else if (e.type === "block") {
-      sound.block();
+      sfx()?.block();
       renderer.burst(e.x, e.y, 4, true);
-    } else if (e.type === "whiff") sound.whiff();
-    else if (e.type === "jump") sound.jump();
+    } else if (e.type === "whiff") sfx()?.whiff();
+    else if (e.type === "jump") sfx()?.jump();
     else if (e.type === "round" && mode !== "attract") {
       const ko = fight.fighters.some((f) => f.hp <= 0);
       banner(e.winner === null ? "Draw" : `${ko ? "Knocked down!" : "Time!"}<small>${cast[e.winner].name} takes the round</small>`, 1800);
@@ -278,7 +288,7 @@ function matchOver(winner: 0 | 1) {
   const r = afterMatch(seats, winner);
   pendingRun = r.endedRun;
   seats = r.seats;
-  sound.win();
+  sfx()?.win();
   const w = seats[winner];
   const who = seats[winner].human ? `${cast[winner].name} (${winner === 0 ? "left" : "right"})` : cast[winner].name;
   banner(w.human ? `${who} wins!<small>${w.streak} in a row · winner stays</small>` : `${who} wins<small>the computer holds the stage</small>`, 3000);
@@ -293,12 +303,10 @@ function afterResult() {
 
 // ---------------------------------------------------------------- drawing
 
-let bannerTimer = 0;
+let bannerUntil = 0;
 function banner(html: string, ms: number) {
   bannerEl.innerHTML = `<div>${html}</div>`;
-  bannerEl.className = "show";
-  clearTimeout(bannerTimer);
-  bannerTimer = window.setTimeout(() => (bannerEl.className = ""), ms);
+  bannerUntil = clock + ms / 1000;
 }
 
 function boardHtml() {
@@ -325,6 +333,7 @@ function hudBar(i: 0 | 1) {
 }
 
 function draw() {
+  bannerEl.className = clock < bannerUntil ? "show" : "";
   const showHud = mode === "fight" || mode === "result" || mode === "attract";
   hud.innerHTML = showHud ? `${hudBar(0)}<div class="clock">${Math.ceil(fight.timer)}<small>${mode === "attract" ? "demo" : `round ${fight.round}`}</small></div>${hudBar(1)}` : "";
   let html = "";
@@ -389,5 +398,64 @@ if (import.meta.env.DEV) {
   };
 }
 
-startAttract();
-requestAnimationFrame(frame);
+if (CAPTURE) {
+  // The recorder steps the booth itself: 30 video frames a second, two
+  // fight steps each, sound rendered offline on the video's own clock.
+  document.body.classList.add("capture");
+  const caption = document.createElement("div");
+  caption.id = "cap";
+  const card = document.createElement("div");
+  card.id = "card";
+  const dip = document.createElement("div");
+  dip.id = "dip";
+  document.body.append(caption, card, dip);
+  let videoT = 0;
+  let actx: OfflineAudioContext | null = null;
+  (window as unknown as { __cap: unknown }).__cap = {
+    begin(seconds: number) {
+      actx = new OfflineAudioContext(2, Math.ceil((seconds + 1) * 48000), 48000);
+      sound.clock = () => videoT;
+      sound.start(actx);
+    },
+    press: (side: number, ok = true, dir: -1 | 0 | 1 = 0, vert: -1 | 0 | 1 = 0) => presses.push({ side, dir, vert, ok }),
+    skill(side: 0 | 1, p: Partial<Profile>) {
+      pilotSkill[side] = { ...HERO.ai, ...p };
+    },
+    caption(text: string) {
+      caption.innerHTML = text;
+      caption.className = text ? "show" : "";
+    },
+    card(html: string) {
+      card.innerHTML = html;
+      card.className = html ? "show" : "";
+    },
+    dip(a: number) {
+      dip.style.opacity = String(a);
+    },
+    /** One video frame; `skip` advances the booth without sound (a cut). */
+    frame(skip = false) {
+      quiet = skip;
+      update(DT);
+      update(DT);
+      if (!skip) {
+        const low = Math.min(fight.fighters[0].hp, fight.fighters[1].hp);
+        sound.intensity = mode === "fight" ? 0.3 + 0.7 * (1 - low / 100) : mode === "attract" ? 0 : 0.15;
+        sound.tick();
+        videoT += 1 / 30;
+      }
+      renderer.draw(fight, lampAt(clock), clock, 1 / 30);
+      draw();
+      const f = fight.fighters;
+      return { mode, round: fight.round, timer: fight.timer, hp: [f[0].hp, f[1].hp], wins: [f[0].wins, f[1].wins], winner: fight.winner, seats, pending: pendingRun, videoT };
+    },
+    async finish() {
+      const audio = await actx!.startRendering();
+      await fetch("/__capture?name=booth-sound.wav", { method: "POST", body: wav(audio) });
+      return audio.duration;
+    },
+  };
+  startAttract();
+} else {
+  startAttract();
+  requestAnimationFrame(frame);
+}
