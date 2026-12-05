@@ -2,6 +2,10 @@
 
 A duel of shadow puppets on a lit cloth screen, playable in the browser.
 
+- Play: https://opengame.io/g/cmjvttv53y
+- Booth-mode demo video: https://youtu.be/yqGirtdfE4E
+- How it was designed and tested: [METHODOLOGY.md](METHODOLOGY.md) · How AI agents and JetBrains tools were used: [AI_SHOWCASE.md](AI_SHOWCASE.md)
+
 Hold the lamp key and your puppet leans back toward the lamp, so its shadow grows. A big shadow reaches further and hits harder, but it is slower and easier to hit. Pressed against the screen, the puppet is small and quick. The whole fight is about when to grow and when to stay small.
 
 - **Arcade**: five opponents of a travelling shadow theatre, easiest first: the Watchman, the Juggler, the Water-Carrier, the Djinn and the Dragon.
@@ -30,6 +34,8 @@ Gamepads (standard mapping): stick or d-pad to move, A light, X heavy, B guard, 
 - **Today's longest runs**: when a run ends, its owner enters three initials; the board resets at the start of each day.
 - **Short matches**: two 40-second rounds by default, so the queue keeps moving. If everyone seated walks away mid-match, the cabinet returns to the demo after 20 seconds.
 
+The board also shows how many bouts were played today.
+
 Settings go in the address: `booth.html?seconds=40&rounds=2&cpu=1` (`cpu=0` makes a champion wait for a person instead of a computer challenger). Shift+Esc clears today's board.
 
 ## Running it
@@ -37,7 +43,7 @@ Settings go in the address: `booth.html?seconds=40&rounds=2&cpu=1` (`cpu=0` make
 ```bash
 npm ci
 npm run dev    # http://localhost:5180
-npm test       # fight rules, opponents, progress
+npm test       # fight rules, opponents, progress, booth rules
 npm run build  # static build in dist/
 ```
 
