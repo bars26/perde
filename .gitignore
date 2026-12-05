@@ -1,0 +1,6 @@
+node_modules
+dist
+.opengame/project.json
+.DS_Store
+.opengame/
+capture/

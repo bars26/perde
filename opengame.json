@@ -1,0 +1,51 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "Perde",
+  "tagline": "auto",
+  "description": "auto",
+  "genre": "auto",
+  "kind": "game",
+  "build": {
+    "command": "npm run build",
+    "output": "dist"
+  },
+  "controls": "auto",
+  "players": "auto",
+  "achievements": [
+    {
+      "id": "first-bout",
+      "title": "First bout",
+      "description": "Win your first arcade fight."
+    },
+    {
+      "id": "halfway",
+      "title": "Halfway up",
+      "description": "Beat three opponents in one arcade run."
+    },
+    {
+      "id": "last-act",
+      "title": "The last act",
+      "description": "Beat the Dragon and finish the arcade."
+    },
+    {
+      "id": "full-show",
+      "title": "The full show",
+      "description": "Finish the arcade on Normal."
+    },
+    {
+      "id": "untouched",
+      "title": "Untouched",
+      "description": "Win a round without being hit."
+    },
+    {
+      "id": "lamp-giant",
+      "title": "Giant in the lamp",
+      "description": "Knock out an opponent with a heavy blow from right beside the lamp."
+    },
+    {
+      "id": "small-and-quick",
+      "title": "Small and quick",
+      "description": "Win a match without ever leaning far from the screen."
+    }
+  ]
+}
