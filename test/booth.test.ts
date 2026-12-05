@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addRun, afterMatch, BOARD_SIZE, cleanInitials, cpuLevel, cycle, freshBoard, qualifies, type Seat } from "../src/booth-rules";
+import { addRun, afterMatch, BOARD_SIZE, cleanInitials, countBout, cpuLevel, cycle, freshBoard, qualifies, type Seat } from "../src/booth-rules";
 
 const human = (streak = 0, character = 0): Seat => ({ human: true, streak, character });
 const cpu = (character = 0): Seat => ({ human: false, streak: 0, character });
@@ -47,6 +47,24 @@ describe("the day's board", () => {
     const b = addRun(freshBoard(null, "2027-01-10"), "ABC", 2, 0);
     expect(freshBoard(b, "2027-01-10").entries).toHaveLength(1);
     expect(freshBoard(b, "2027-01-11").entries).toHaveLength(0);
+  });
+
+  it("counts bouts without changing the old board, and restarts at 0 on a new day", () => {
+    const b = freshBoard(null, "2027-01-10");
+    expect(b.bouts).toBe(0);
+    const c = countBout(countBout(b));
+    expect(c.bouts).toBe(2);
+    expect(b.bouts).toBe(0);
+    expect(freshBoard(c, "2027-01-10").bouts).toBe(2);
+    expect(freshBoard(c, "2027-01-11").bouts).toBe(0);
+  });
+
+  it("treats a board saved before bouts were counted as 0", () => {
+    const old = { day: "2027-01-10", entries: [{ initials: "ABC", streak: 2, at: 0 }] } as unknown as Parameters<typeof freshBoard>[0];
+    const b = freshBoard(old, "2027-01-10");
+    expect(b.bouts).toBe(0);
+    expect(b.entries).toHaveLength(1);
+    expect(countBout(b).bouts).toBe(1);
   });
 
   it("initials are three letters or digits", () => {

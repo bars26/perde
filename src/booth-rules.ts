@@ -6,7 +6,7 @@
 // run ends, its length can go on the day's board under three initials.
 
 export type Entry = { initials: string; streak: number; at: number };
-export type Board = { day: string; entries: Entry[] };
+export type Board = { day: string; entries: Entry[]; bouts: number };
 
 export const BOARD_SIZE = 5;
 
@@ -16,9 +16,14 @@ export function today(now = new Date()): string {
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
 
-/** The board for `day`: yesterday's board is cleared at the first read of a new day. */
+/** The board for `day`: yesterday's board is cleared at the first read of a new day. A board saved before bouts were counted starts at 0. */
 export function freshBoard(b: Board | null, day: string): Board {
-  return b && b.day === day ? b : { day, entries: [] };
+  return b && b.day === day ? { ...b, bouts: b.bouts ?? 0 } : { day, entries: [], bouts: 0 };
+}
+
+/** One more bout played today. */
+export function countBout(b: Board): Board {
+  return { ...b, bouts: b.bouts + 1 };
 }
 
 /** True if a run of `streak` wins would make the board. */

@@ -14,7 +14,7 @@
 // challengers, the champion waits for a person).
 import { Brain, type Profile, rng } from "./ai";
 import { Sound } from "./audio";
-import { addRun, afterMatch, type Board, cpuLevel, cycle, freshBoard, qualifies, type Seat, today } from "./booth-rules";
+import { addRun, afterMatch, type Board, countBout, cpuLevel, cycle, freshBoard, qualifies, type Seat, today } from "./booth-rules";
 import { type Character, HERO, LADDER } from "./cast";
 import { type Buttons, DT, Fight, NO_BUTTONS, WORLD } from "./fight";
 import { merge, PadEdges, readPad } from "./pad";
@@ -285,6 +285,10 @@ function stepFight(input: [Buttons, Buttons]) {
 }
 
 function matchOver(winner: 0 | 1) {
+  if (seats.some((s) => s.human)) {
+    board = countBout(board);
+    saveBoard();
+  }
   const r = afterMatch(seats, winner);
   pendingRun = r.endedRun;
   seats = r.seats;
@@ -313,7 +317,8 @@ function boardHtml() {
   const rows = board.entries.length
     ? board.entries.map((e, i) => `<li><span>${i + 1}</span><b>${e.initials}</b><em>${e.streak} ${e.streak === 1 ? "win" : "wins"} in a row</em></li>`).join("")
     : `<li class="empty">No runs yet today. Be the first.</li>`;
-  return `<div class="board"><h3>Today's longest runs</h3><ol>${rows}</ol></div>`;
+  const bouts = board.bouts > 0 ? `<p class="bouts">${board.bouts} ${board.bouts === 1 ? "bout" : "bouts"} today</p>` : "";
+  return `<div class="board"><h3>Today's longest runs</h3>${bouts}<ol>${rows}</ol></div>`;
 }
 
 function seatHtml(i: 0 | 1) {

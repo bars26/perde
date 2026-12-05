@@ -13,6 +13,7 @@ body.booth #hud .clock { font-size: 44px; }
 #panel .attract .board { position: absolute; right: 4vw; bottom: 20vh; }
 #panel .join + .board { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); }
 #panel .board h3 { margin: 0 0 6px; font-weight: normal; font-size: 18px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+#panel .board .bouts { margin: 0 0 6px; font-size: 14px; opacity: 0.6; }
 #panel .board ol { list-style: none; margin: 0; padding: 0; }
 #panel .board li { display: grid; grid-template-columns: 30px 70px 1fr; gap: 10px; text-align: left; font-size: 20px; }
 #panel .board li b { font-weight: normal; color: #ffcf8a; letter-spacing: 0.15em; }
