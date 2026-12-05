@@ -62,6 +62,19 @@ says plainly which tool did what, including what did not work.
   - Endless draws when both sides stood still: a damage tiebreak and an idle timer.
   - The daily board resetting at UTC midnight instead of local midnight.
 
+## A bug only a long test could find
+
+Reading the event brief again ("remaining responsive during sustained use"), the
+agent wrote a soak test (`scripts/booth-soak.mjs`). It plays hours of booth
+time with real key presses and samples memory every 15 minutes. Its first run
+showed GPU textures growing from 17 to 188 in 30 minutes. The agent then traced
+the growth to `Renderer.setCast`: it removed the old puppets from the scene, but
+never freed them. The fix was `Puppet.dispose()`. To confirm it, the test was run
+once with the fix turned off (the leak came back) and then for 4 hours with the
+fix on: 115 bouts, a flat heap, and 18 textures from start to end. The test
+also checks that the new second-screen board page shows exactly what the booth
+saved.
+
 ## What did not work
 
 - **Junie on the free tier** could not run during our session: the provider was

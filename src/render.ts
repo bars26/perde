@@ -118,7 +118,11 @@ export class Renderer {
   /** Sets who is fighting: builds their puppets and the opponent's scenery. */
   setCast(a: Character, b: Character) {
     if (this.cast && this.cast[0].id === a.id && this.cast[1].id === b.id) return;
-    if (this.puppets) for (const p of this.puppets) this.scene.remove(p.group);
+    if (this.puppets)
+      for (const p of this.puppets) {
+        this.scene.remove(p.group);
+        p.dispose();
+      }
     this.cast = [a, b];
     this.puppets = [new Puppet(a.look), new Puppet(b.look)];
     for (const p of this.puppets) this.scene.add(p.group);

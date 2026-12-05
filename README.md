@@ -36,7 +36,11 @@ Gamepads (standard mapping): stick or d-pad to move, A light, X heavy, B guard, 
 
 The board also shows how many bouts were played today.
 
+**Second screen.** Open `board.html` in the same browser on a monitor facing the queue (Shift+B in the booth opens it). It shows today's longest runs and the bout count in large type and updates the moment the booth saves a result. It needs no network: the two pages share the browser's local storage.
+
 Settings go in the address: `booth.html?seconds=40&rounds=2&cpu=1` (`cpu=0` makes a champion wait for a person instead of a computer challenger). Shift+Esc clears today's board.
+
+**Built to run all day.** `scripts/booth-soak.mjs` plays the booth for hours of fast-forwarded booth time with real key presses, people joining and walking away, and the second screen open. In a 4-hour run (115 bouts), the JavaScript heap stayed between 8.5 and 9.5 MB, the GPU held 30 geometries and 18 textures throughout, the DOM held about 39 elements, and a booth second took 3–4 ms to simulate and draw. The first soak run found a leak: puppet textures were never freed when the cast changed (17 to 188 textures in 30 minutes). It was fixed before release.
 
 ## Running it
 

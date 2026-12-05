@@ -14,7 +14,7 @@
 // challengers, the champion waits for a person).
 import { Brain, type Profile, rng } from "./ai";
 import { Sound } from "./audio";
-import { addRun, afterMatch, type Board, countBout, cpuLevel, cycle, freshBoard, qualifies, type Seat, today } from "./booth-rules";
+import { addRun, afterMatch, type Board, BOARD_KEY, countBout, cpuLevel, cycle, freshBoard, qualifies, type Seat, today } from "./booth-rules";
 import { type Character, HERO, LADDER } from "./cast";
 import { type Buttons, DT, Fight, NO_BUTTONS, WORLD } from "./fight";
 import { merge, PadEdges, readPad } from "./pad";
@@ -44,7 +44,6 @@ const sfx = () => (quiet ? null : sound);
 
 // ---------------------------------------------------------------- board
 
-const BOARD_KEY = "perde.booth.v1";
 function loadBoard(): Board {
   try {
     return freshBoard(JSON.parse(localStorage.getItem(BOARD_KEY) ?? "null") as Board | null, today());
@@ -83,6 +82,7 @@ addEventListener("keydown", (e) => {
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Slash"].includes(e.code)) e.preventDefault();
   sound.start();
   if (e.code === "Escape" && e.shiftKey) return resetBoard();
+  if (e.code === "KeyB" && e.shiftKey) return void window.open("./board.html", "perde-board", "popup");
   keys.add(e.code);
   if (e.repeat) return;
   const side = sideOfKey(e.code);
@@ -391,6 +391,8 @@ if (import.meta.env.DEV) {
     get seats() { return seats; },
     get fight() { return fight; },
     get board() { return board; },
+    /** GPU objects alive and draw calls, for the soak test. */
+    get gpu() { return { ...renderer.renderer.info.memory, calls: renderer.renderer.info.render.calls }; },
     press: (side: number, ok = true, dir: -1 | 0 | 1 = 0, vert: -1 | 0 | 1 = 0) => presses.push({ side, dir, vert, ok }),
     /** Runs the booth for `s` seconds of game time, then draws one frame. */
     run: (s: number) => {

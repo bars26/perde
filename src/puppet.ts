@@ -63,6 +63,17 @@ export class Puppet {
     return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
   }
 
+  /** Frees the puppet's GPU memory (geometries, materials, textures); the booth swaps puppets all day. */
+  dispose() {
+    this.group.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      o.geometry.dispose();
+      const m = o.material as THREE.MeshBasicMaterial;
+      m.map?.dispose();
+      m.dispose();
+    });
+  }
+
   /** Called on a clean hit: the puppet flashes pale for a moment. */
   hurt() {
     this.flash = 1;

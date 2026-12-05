@@ -49,6 +49,10 @@ initials → back to join or attract.**
   same controls as the game. The board keeps the five longest runs and a count
   of today's bouts. It resets at local midnight and is stored only in the
   browser (no network, no personal data).
+- **A second screen.** `board.html` shows today's board in large type on a
+  monitor facing the queue (Shift+B opens it from the booth). It updates
+  instantly through the browser's `storage` event and needs no network or
+  server: a local live leaderboard that works with no Wi-Fi.
 - **Settings in the address**, so staff can tune the booth with no build:
   `?seconds=`, `?rounds=`, and `?cpu=0` (with `cpu=0` the champion waits for a
   person). Shift+Esc clears the board.
@@ -79,6 +83,25 @@ initials → back to join or attract.**
   (`window.__booth`). It steps the simulation and simulates presses: attract to
   join, character pick, a full match, winner stays, a computer challenger,
   initials and the saved board.
+- **Soak test:** `scripts/booth-soak.mjs` plays the booth for hours of
+  fast-forwarded booth time in headless Chromium, with the second screen open.
+  Real key presses seat people on both sides; their form varies so that runs
+  start and end, initials are entered, and people walk away so the attract loop
+  runs too. Every 15 minutes of booth time it records the heap, GPU objects,
+  DOM size and frame cost. Results of a 4-hour run (115 bouts):
+
+  | | Start | After 4 h |
+  |---|---|---|
+  | JS heap | 6.6 MB | 8.7 MB (between 8.5 and 9.5 MB from 15 min on) |
+  | GPU geometries / textures | 30 / 17 | 30 / 18 |
+  | DOM elements | 45 | 38 |
+  | Time per booth second (simulate + draw) | | 3–4 ms |
+
+  The second screen matched the booth's saved board at the end. The first run
+  of this test found a real leak: when the cast changed, the old puppets were
+  removed from the scene, but their textures and geometries were never freed.
+  It went from 17 to 188 textures in 30 minutes, which over an event day would
+  run into the thousands. `Puppet.dispose()` fixed it.
 - **Video as a test:** the demo video is recorded by driving the real booth frame
   by frame in headless Chromium (`scripts/booth-video.mjs`). Checking the frames
   doubles as a visual check of every screen.
@@ -92,7 +115,8 @@ which tool did which part.
 
 ## Limits and next steps
 
-- The board is per machine. A shared, event-wide board would need a small server.
+- The board is per machine (one booth PC with its two screens). Several booths
+  sharing one board would need a small server.
 - There is no online play. That is deliberate for a booth: two people, one screen.
 - Possible next steps: a "staff" overlay to set the match length live, and
   stronger visual hit cues for a noisy hall (bigger sparks, screen flashes).

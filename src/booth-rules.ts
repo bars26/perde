@@ -9,6 +9,8 @@ export type Entry = { initials: string; streak: number; at: number };
 export type Board = { day: string; entries: Entry[]; bouts: number };
 
 export const BOARD_SIZE = 5;
+/** Where the booth keeps the day's board (localStorage), shared with the second-screen board page. */
+export const BOARD_KEY = "perde.booth.v1";
 
 /** The local calendar day (the booth's own day, not UTC). */
 export function today(now = new Date()): string {
