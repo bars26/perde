@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Perde capture</title>
+    <style>
+      body { margin: 0; background: #111; color: #eee; font: 14px system-ui; }
+      #out { width: 100vw; height: auto; display: block; }
+      #bar { position: fixed; top: 6px; left: 6px; display: flex; gap: 6px; }
+      #log { position: fixed; bottom: 6px; left: 6px; white-space: pre; font: 12px monospace; background: #000a; }
+    </style>
+  </head>
+  <body>
+    <canvas id="out" width="1920" height="1080"></canvas>
+    <div id="bar"><button id="go">Render all</button></div>
+    <div id="log"></div>
+    <script type="module" src="./src/capture.ts"></script>
+  </body>
+</html>
