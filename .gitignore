@@ -6,3 +6,5 @@ dist
 capture/
 .claude/
 .opengame/
+.vercel
+.env*

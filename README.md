@@ -2,7 +2,8 @@
 
 A duel of shadow puppets on a lit cloth screen, playable in the browser.
 
-- Play: https://opengame.io/g/cmjvttv53y
+- **Booth mode (live):** https://perde-bars26.vercel.app/booth.html · second screen: https://perde-bars26.vercel.app/board.html
+- Arcade and versus: https://perde-bars26.vercel.app/ (also on OpenGame: https://opengame.io/g/cmjvttv53y)
 - Booth-mode demo video: https://youtu.be/yqGirtdfE4E
 - How it was designed and tested: [METHODOLOGY.md](METHODOLOGY.md) · How AI agents and JetBrains tools were used: [AI_SHOWCASE.md](AI_SHOWCASE.md)
 
